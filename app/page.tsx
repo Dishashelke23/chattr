@@ -2,22 +2,42 @@
 
 import { useState } from "react";
 import { topics } from "@/data/topic";
+import PrepTimer from "@/components/PrepTimer";
 
 const DURATIONS = [1, 3, 5];
 
+type Stage = "setup" | "prep" | "recording";
+
 export default function Home() {
+  const [stage, setStage] = useState<Stage>("setup");
   const [selectedDuration, setSelectedDuration] = useState<number>(1);
   const [currentTopic, setCurrentTopic] = useState<string | null>(null);
   const [isSpinning, setIsSpinning] = useState(false);
 
   function handleSpin() {
     setIsSpinning(true);
-    // simple fake "spin" delay so it feels intentional, not instant
     setTimeout(() => {
       const randomIndex = Math.floor(Math.random() * topics.length);
       setCurrentTopic(topics[randomIndex]);
       setIsSpinning(false);
     }, 400);
+  }
+
+  if (stage === "prep" && currentTopic) {
+    return (
+      <PrepTimer
+        topic={currentTopic}
+        onComplete={() => setStage("recording")}
+      />
+    );
+  }
+
+  if (stage === "recording") {
+    return (
+      <main className="min-h-screen bg-black text-white flex items-center justify-center">
+        <p className="text-2xl">🎙️ Recording screen goes here — Phase 3</p>
+      </main>
+    );
   }
 
   return (
@@ -27,7 +47,6 @@ export default function Home() {
         Pick your speaking duration, spin for a topic, and start practicing.
       </p>
 
-      {/* Duration Picker */}
       <div className="flex gap-3">
         {DURATIONS.map((duration) => (
           <button
@@ -44,7 +63,6 @@ export default function Home() {
         ))}
       </div>
 
-      {/* Topic Card */}
       <div className="w-full max-w-md min-h-[140px] rounded-2xl border border-gray-700 bg-gray-900 flex items-center justify-center px-6 text-center">
         {currentTopic ? (
           <p className="text-xl">{currentTopic}</p>
@@ -53,7 +71,6 @@ export default function Home() {
         )}
       </div>
 
-      {/* Spin Button */}
       <button
         onClick={handleSpin}
         disabled={isSpinning}
@@ -62,9 +79,11 @@ export default function Home() {
         {isSpinning ? "Spinning..." : "Spin"}
       </button>
 
-      {/* Start button — only appears once a topic is chosen */}
       {currentTopic && (
-        <button className="px-8 py-3 rounded-full border border-white text-white font-semibold hover:bg-white hover:text-black transition">
+        <button
+          onClick={() => setStage("prep")}
+          className="px-8 py-3 rounded-full border border-white text-white font-semibold hover:bg-white hover:text-black transition"
+        >
           Start ({selectedDuration} min)
         </button>
       )}
