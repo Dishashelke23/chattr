@@ -3,16 +3,19 @@
 import { useState } from "react";
 import { topics } from "@/data/topic";
 import PrepTimer from "@/components/PrepTimer";
+import RecordingScreen from "@/components/RecordingScreen";
 
 const DURATIONS = [1, 3, 5];
 
-type Stage = "setup" | "prep" | "recording";
+type Stage = "setup" | "prep" | "recording"| "results";
+
 
 export default function Home() {
   const [stage, setStage] = useState<Stage>("setup");
   const [selectedDuration, setSelectedDuration] = useState<number>(1);
   const [currentTopic, setCurrentTopic] = useState<string | null>(null);
   const [isSpinning, setIsSpinning] = useState(false);
+  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
 
   function handleSpin() {
     setIsSpinning(true);
@@ -32,13 +35,29 @@ export default function Home() {
     );
   }
 
-  if (stage === "recording") {
-    return (
-      <main className="min-h-screen bg-black text-white flex items-center justify-center">
-        <p className="text-2xl">🎙️ Recording screen goes here — Phase 3</p>
-      </main>
-    );
-  }
+  if (stage === "recording" && currentTopic) {
+  return (
+    <RecordingScreen
+      topic={currentTopic}
+      durationMinutes={selectedDuration}
+      onComplete={(blob) => {
+        setAudioBlob(blob);
+        setStage("results");
+      }}
+    />
+  );
+}
+
+if (stage === "results") {
+  return (
+    <main className="min-h-screen bg-black text-white flex items-center justify-center px-6 text-center">
+      <p className="text-2xl">
+        ✅ Recording captured ({audioBlob ? Math.round(audioBlob.size / 1024) : 0} KB) —
+        scoring screen goes here — Phase 4/5
+      </p>
+    </main>
+  );
+}
 
   return (
     <main className="min-h-screen bg-black text-white flex flex-col items-center justify-center gap-10 px-4">
