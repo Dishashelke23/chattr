@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 type RecordingScreenProps = {
   topic: string;
   durationMinutes: number;
-  onComplete: (audioBlob: Blob) => void;
+  onComplete: (transcript: string) => void;
 };
 
 export default function RecordingScreen({
@@ -15,14 +15,14 @@ export default function RecordingScreen({
 }: RecordingScreenProps) {
   const [secondsLeft, setSecondsLeft] = useState(durationMinutes * 60);
   const [error, setError] = useState<string | null>(null);
+  const [liveTranscript, setLiveTranscript] = useState("");
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const recognitionRef = useRef<any>(null);
+  const finalTranscriptRef = useRef("");
 
-  // --- Set up mic access, recorder, and waveform on mount ---
   useEffect(() => {
     let isCancelled = false;
 
@@ -33,24 +33,6 @@ export default function RecordingScreen({
         });
         if (isCancelled) return;
         streamRef.current = stream;
-
-        // --- Recorder setup ---
-        const recorder = new MediaRecorder(stream);
-        mediaRecorderRef.current = recorder;
-        chunksRef.current = [];
-
-        recorder.ondataavailable = (event) => {
-          if (event.data.size > 0) chunksRef.current.push(event.data);
-        };
-
-        recorder.onstop = () => {
-          const audioBlob = new Blob(chunksRef.current, {
-            type: "audio/webm",
-          });
-          onComplete(audioBlob);
-        };
-
-        recorder.start();
 
         // --- Waveform setup ---
         const audioContext = new AudioContext();
@@ -77,7 +59,6 @@ export default function RecordingScreen({
 
           const sliceWidth = canvas.width / bufferLength;
           let x = 0;
-
           for (let i = 0; i < bufferLength; i++) {
             const v = dataArray[i] / 128.0;
             const y = (v * canvas.height) / 2;
@@ -85,12 +66,47 @@ export default function RecordingScreen({
             else canvasCtx.lineTo(x, y);
             x += sliceWidth;
           }
-
           canvasCtx.lineTo(canvas.width, canvas.height / 2);
           canvasCtx.stroke();
         }
-
         drawWaveform();
+
+        // --- Live speech-to-text setup ---
+        const SpeechRecognitionClass =
+          (window as any).SpeechRecognition ||
+          (window as any).webkitSpeechRecognition;
+
+        if (!SpeechRecognitionClass) {
+          setError(
+            "Live transcription needs Chrome or Edge. Please switch browsers and try again."
+          );
+          return;
+        }
+
+        const recognition = new SpeechRecognitionClass();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = "en-US";
+
+        recognition.onresult = (event: any) => {
+          let interim = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const text = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscriptRef.current += text + " ";
+            } else {
+              interim += text;
+            }
+          }
+          setLiveTranscript(finalTranscriptRef.current + interim);
+        };
+
+        recognition.onerror = (event: any) => {
+          console.error("Speech recognition error:", event.error);
+        };
+
+        recognition.start();
+        recognitionRef.current = recognition;
       } catch (err) {
         setError(
           "Microphone access was denied or unavailable. Please allow mic permission and reload."
@@ -105,13 +121,13 @@ export default function RecordingScreen({
       if (animationFrameRef.current)
         cancelAnimationFrame(animationFrameRef.current);
       streamRef.current?.getTracks().forEach((track) => track.stop());
+      recognitionRef.current?.stop();
     };
-  }, [onComplete]);
+  }, []);
 
-  // --- Countdown timer ---
   useEffect(() => {
     if (secondsLeft === 0) {
-      mediaRecorderRef.current?.stop();
+      finishRecording();
       return;
     }
     const timerId = setTimeout(() => {
@@ -120,8 +136,10 @@ export default function RecordingScreen({
     return () => clearTimeout(timerId);
   }, [secondsLeft]);
 
-  function handleStopEarly() {
-    mediaRecorderRef.current?.stop();
+  function finishRecording() {
+    recognitionRef.current?.stop();
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    onComplete(finalTranscriptRef.current.trim());
   }
 
   const minutes = Math.floor(secondsLeft / 60);
@@ -155,8 +173,12 @@ export default function RecordingScreen({
         className="rounded-lg border border-gray-700"
       />
 
+      <p className="text-gray-500 text-sm max-w-md min-h-[40px]">
+        {liveTranscript}
+      </p>
+
       <button
-        onClick={handleStopEarly}
+        onClick={finishRecording}
         className="px-6 py-2 rounded-full border border-white text-white hover:bg-white hover:text-black transition"
       >
         Stop Early

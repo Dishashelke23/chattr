@@ -5,9 +5,10 @@ import { topics } from "@/data/topic";
 import PrepTimer from "@/components/PrepTimer";
 import RecordingScreen from "@/components/RecordingScreen";
 
+
 const DURATIONS = [1, 3, 5];
 
-type Stage = "setup" | "prep" | "recording"| "results";
+type Stage = "setup" | "prep" | "recording" | "results";
 
 
 export default function Home() {
@@ -15,7 +16,7 @@ export default function Home() {
   const [selectedDuration, setSelectedDuration] = useState<number>(1);
   const [currentTopic, setCurrentTopic] = useState<string | null>(null);
   const [isSpinning, setIsSpinning] = useState(false);
-  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+  const [transcript, setTranscript] = useState<string | null>(null);
 
   function handleSpin() {
     setIsSpinning(true);
@@ -40,21 +41,22 @@ export default function Home() {
     <RecordingScreen
       topic={currentTopic}
       durationMinutes={selectedDuration}
-      onComplete={(blob) => {
-        setAudioBlob(blob);
+      onComplete={(text) => {
+        setTranscript(text);
         setStage("results");
       }}
     />
   );
 }
 
+
+
 if (stage === "results") {
   return (
-    <main className="min-h-screen bg-black text-white flex items-center justify-center px-6 text-center">
-      <p className="text-2xl">
-        ✅ Recording captured ({audioBlob ? Math.round(audioBlob.size / 1024) : 0} KB) —
-        scoring screen goes here — Phase 4/5
-      </p>
+    <main className="min-h-screen bg-black text-white flex flex-col items-center justify-center gap-6 px-6 text-center">
+      <h2 className="text-2xl font-bold">Your Transcript</h2>
+      <p className="text-gray-300 max-w-xl whitespace-pre-wrap">{transcript}</p>
+      <p className="text-gray-500 text-sm">Scoring + tips coming in Phase 6</p>
     </main>
   );
 }

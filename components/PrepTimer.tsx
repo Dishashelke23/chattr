@@ -31,6 +31,14 @@ export default function PrepTimer({ topic, onComplete }: PrepTimerProps) {
       <p className="text-2xl max-w-lg">{topic}</p>
       <p className="text-8xl font-bold tabular-nums">{secondsLeft}</p>
       <p className="text-gray-500">Preparation time</p>
+
+      <button
+      onClick={onComplete}
+      className="px-6 py-2 rounded-full border border-white text-white hover:bg-white hover:text-black transition"
+    >
+      Start Now
+    </button>
     </main>
   );
 }
+
