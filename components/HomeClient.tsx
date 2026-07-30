@@ -125,65 +125,65 @@ if (stage === "evaluating" && transcript && currentTopic) {
   }
 
   return (
-    <main className="min-h-screen bg-black text-white flex flex-col items-center justify-center gap-10 px-4 relative">
-      <div className="absolute top-6 right-6 flex items-center gap-4 text-sm">
-  <a href="/history" className="text-gray-500 hover:text-white transition">
-    History
-  </a>
-  <button onClick={handleLogout} className="text-gray-500 hover:text-white transition">
-    Log out
-  </button>
-</div>
-
-      <h1 className="text-4xl font-bold tracking-tight text-center max-w-lg">
-        {getGreeting(goals, username)}
-      </h1>
-      <p className="text-gray-400 text-center max-w-md">
-        Pick your speaking duration, spin for a topic, and start practicing.
-      </p>
-
-      <div className="flex gap-3">
-        {DURATIONS.map((duration) => (
-          <button
-            key={duration}
-            onClick={() => setSelectedDuration(duration)}
-            className={`px-5 py-2 rounded-full border transition ${
-              selectedDuration === duration
-                ? "bg-white text-black border-white"
-                : "border-gray-600 text-gray-300 hover:border-gray-400"
-            }`}
-          >
-            {duration} min
-          </button>
-        ))}
-      </div>
-
-      <div className="w-full max-w-md min-h-[140px] rounded-2xl border border-gray-700 bg-gray-900 flex items-center justify-center px-6 text-center overflow-hidden">
-          {currentTopic ? (
-       <p key={currentTopic} className="text-xl animate-topic-flow">
-          {currentTopic}
-       </p>
-          ) : (
-       <p className="text-gray-500">Hit Spin to get your topic</p>
-        )}
-       </div>
-
-      <button
-        onClick={handleSpin}
-        disabled={isSpinning}
-        className="px-8 py-3 rounded-full bg-white text-black font-semibold hover:bg-gray-200 transition disabled:opacity-50"
-      >
-        {isSpinning ? "Spinning..." : "Spin"}
+  <main className="min-h-screen flex flex-col items-center justify-center gap-10 px-4 relative">
+    <div className="absolute top-6 right-6 flex items-center gap-4 text-sm">
+      <a href="/history" className="text-muted hover:text-foreground transition">
+        History
+      </a>
+      <button onClick={handleLogout} className="text-muted hover:text-foreground transition">
+        Log out
       </button>
+    </div>
 
-      {currentTopic && (
+    <h1 className="font-display text-4xl md:text-5xl font-medium tracking-tight text-center max-w-lg">
+      {getGreeting(goals, username)}
+    </h1>
+    <p className="text-muted text-center max-w-md">
+      Pick your speaking duration, spin for a topic, and start practicing.
+    </p>
+
+    <div className="flex gap-3">
+      {DURATIONS.map((duration) => (
         <button
-          onClick={() => setStage("prep")}
-          className="px-8 py-3 rounded-full border border-white text-white font-semibold hover:bg-white hover:text-black transition"
+          key={duration}
+          onClick={() => setSelectedDuration(duration)}
+          className={`px-5 py-2 rounded-full border transition ${
+            selectedDuration === duration
+              ? "bg-accent-warm text-[#14162B] border-accent-warm font-medium"
+              : "border-white/15 text-muted hover:border-white/30"
+          }`}
         >
-          Start ({selectedDuration} min)
+          {duration} min
         </button>
+      ))}
+    </div>
+
+    <div className="w-full max-w-md min-h-[140px] rounded-3xl border border-white/10 bg-surface flex items-center justify-center px-6 text-center overflow-hidden shadow-2xl">
+      {currentTopic ? (
+        <p key={currentTopic} className="text-xl animate-topic-flow">
+          {currentTopic}
+        </p>
+      ) : (
+        <p className="text-muted">Hit Spin to get your topic</p>
       )}
-    </main>
-  );
+    </div>
+
+    <button
+      onClick={handleSpin}
+      disabled={isSpinning}
+      className="px-8 py-3 rounded-full bg-accent-warm text-[#14162B] font-semibold hover:brightness-110 transition disabled:opacity-50"
+    >
+      {isSpinning ? "Spinning..." : "Spin"}
+    </button>
+
+    {currentTopic && (
+      <button
+        onClick={() => setStage("prep")}
+        className="px-8 py-3 rounded-full border border-white/20 text-foreground font-medium hover:bg-white/5 transition"
+      >
+        Start ({selectedDuration} min)
+      </button>
+    )}
+  </main>
+);
 }
