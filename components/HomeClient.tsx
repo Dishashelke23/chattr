@@ -87,19 +87,38 @@ export default function HomeClient({ username, goals }: HomeClientProps) {
     );
   }
 
-  if (stage === "evaluating" && transcript && currentTopic) {
-    return (
-      <EvaluatingScreen
-        topic={currentTopic}
-        transcript={transcript}
-        durationMinutes={selectedDuration}
-        onComplete={(result) => {
-          setEvaluation(result);
-          setStage("results");
-        }}
-      />
-    );
-  }
+if (stage === "evaluating" && transcript && currentTopic) {
+  return (
+    <EvaluatingScreen
+      topic={currentTopic}
+      transcript={transcript}
+      durationMinutes={selectedDuration}
+      onComplete={async (result) => {
+        setEvaluation(result);
+        setStage("results");
+
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+
+        if (user) {
+          await supabase.from("attempts").insert({
+            user_id: user.id,
+            topic: currentTopic,
+            transcript: transcript,
+            fluency: result.fluency,
+            clarity: result.clarity,
+            grammar: result.grammar,
+            informativeness: result.informativeness,
+            overall: result.overall,
+            tips: result.tips,
+            duration_minutes: selectedDuration,
+          });
+        }
+      }}
+    />
+  );
+}
 
   if (stage === "results" && evaluation) {
     return <ResultsScreen evaluation={evaluation} onTryAgain={resetToSetup} />;
@@ -107,12 +126,14 @@ export default function HomeClient({ username, goals }: HomeClientProps) {
 
   return (
     <main className="min-h-screen bg-black text-white flex flex-col items-center justify-center gap-10 px-4 relative">
-      <button
-        onClick={handleLogout}
-        className="absolute top-6 right-6 text-gray-500 text-sm hover:text-white transition"
-      >
-        Log out
-      </button>
+      <div className="absolute top-6 right-6 flex items-center gap-4 text-sm">
+  <a href="/history" className="text-gray-500 hover:text-white transition">
+    History
+  </a>
+  <button onClick={handleLogout} className="text-gray-500 hover:text-white transition">
+    Log out
+  </button>
+</div>
 
       <h1 className="text-4xl font-bold tracking-tight text-center max-w-lg">
         {getGreeting(goals, username)}
