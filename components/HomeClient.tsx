@@ -37,13 +37,25 @@ export default function HomeClient({ username, goals }: HomeClientProps) {
   const supabase = createClient();
 
   function handleSpin() {
-    setIsSpinning(true);
+  setIsSpinning(true);
+
+  const finalIndex = Math.floor(Math.random() * topics.length);
+  const delays = [80, 80, 90, 100, 110, 130, 150, 180, 220, 260];
+  let elapsed = 0;
+
+  delays.forEach((delay, i) => {
+    elapsed += delay;
     setTimeout(() => {
-      const randomIndex = Math.floor(Math.random() * topics.length);
-      setCurrentTopic(topics[randomIndex].text);
-      setIsSpinning(false);
-    }, 400);
-  }
+      if (i === delays.length - 1) {
+        setCurrentTopic(topics[finalIndex].text);
+        setIsSpinning(false);
+      } else {
+        const randomIndex = Math.floor(Math.random() * topics.length);
+        setCurrentTopic(topics[randomIndex].text);
+      }
+    }, elapsed);
+  });
+}
 
   function resetToSetup() {
     setCurrentTopic(null);
@@ -125,13 +137,15 @@ export default function HomeClient({ username, goals }: HomeClientProps) {
         ))}
       </div>
 
-      <div className="w-full max-w-md min-h-[140px] rounded-2xl border border-gray-700 bg-gray-900 flex items-center justify-center px-6 text-center">
-        {currentTopic ? (
-          <p className="text-xl">{currentTopic}</p>
-        ) : (
-          <p className="text-gray-500">Hit Spin to get your topic</p>
+      <div className="w-full max-w-md min-h-[140px] rounded-2xl border border-gray-700 bg-gray-900 flex items-center justify-center px-6 text-center overflow-hidden">
+          {currentTopic ? (
+       <p key={currentTopic} className="text-xl animate-topic-flow">
+          {currentTopic}
+       </p>
+          ) : (
+       <p className="text-gray-500">Hit Spin to get your topic</p>
         )}
-      </div>
+       </div>
 
       <button
         onClick={handleSpin}
