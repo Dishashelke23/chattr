@@ -4,12 +4,13 @@ import { useState } from "react";
 import { topics } from "@/data/topic";
 import PrepTimer from "@/components/PrepTimer";
 import RecordingScreen from "@/components/RecordingScreen";
-
+import EvaluatingScreen from "@/components/EvaluatingScreen";
+import ResultsScreen from "@/components/ResultsScreen";
+import type { Evaluation } from "@/types/evaluation";
 
 const DURATIONS = [1, 3, 5];
 
-type Stage = "setup" | "prep" | "recording" | "results";
-
+type Stage = "setup" | "prep" | "recording" | "evaluating" | "results";
 
 export default function Home() {
   const [stage, setStage] = useState<Stage>("setup");
@@ -17,6 +18,7 @@ export default function Home() {
   const [currentTopic, setCurrentTopic] = useState<string | null>(null);
   const [isSpinning, setIsSpinning] = useState(false);
   const [transcript, setTranscript] = useState<string | null>(null);
+  const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
 
   function handleSpin() {
     setIsSpinning(true);
@@ -27,39 +29,47 @@ export default function Home() {
     }, 400);
   }
 
+  function resetToSetup() {
+    setCurrentTopic(null);
+    setTranscript(null);
+    setEvaluation(null);
+    setStage("setup");
+  }
+
   if (stage === "prep" && currentTopic) {
+    return <PrepTimer topic={currentTopic} onComplete={() => setStage("recording")} />;
+  }
+
+  if (stage === "recording" && currentTopic) {
     return (
-      <PrepTimer
+      <RecordingScreen
         topic={currentTopic}
-        onComplete={() => setStage("recording")}
+        durationMinutes={selectedDuration}
+        onComplete={(text) => {
+          setTranscript(text);
+          setStage("evaluating");
+        }}
       />
     );
   }
 
-  if (stage === "recording" && currentTopic) {
-  return (
-    <RecordingScreen
-      topic={currentTopic}
-      durationMinutes={selectedDuration}
-      onComplete={(text) => {
-        setTranscript(text);
-        setStage("results");
-      }}
-    />
-  );
-}
+  if (stage === "evaluating" && transcript && currentTopic) {
+    return (
+      <EvaluatingScreen
+        topic={currentTopic}
+        transcript={transcript}
+        durationMinutes={selectedDuration}
+        onComplete={(result) => {
+          setEvaluation(result);
+          setStage("results");
+        }}
+      />
+    );
+  }
 
-
-
-if (stage === "results") {
-  return (
-    <main className="min-h-screen bg-black text-white flex flex-col items-center justify-center gap-6 px-6 text-center">
-      <h2 className="text-2xl font-bold">Your Transcript</h2>
-      <p className="text-gray-300 max-w-xl whitespace-pre-wrap">{transcript}</p>
-      <p className="text-gray-500 text-sm">Scoring + tips coming in Phase 6</p>
-    </main>
-  );
-}
+  if (stage === "results" && evaluation) {
+    return <ResultsScreen evaluation={evaluation} onTryAgain={resetToSetup} />;
+  }
 
   return (
     <main className="min-h-screen bg-black text-white flex flex-col items-center justify-center gap-10 px-4">
