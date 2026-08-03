@@ -173,9 +173,9 @@ export default function RecordingScreen({
         className="rounded-lg border border-gray-700"
       />
 
-      <p className="text-gray-500 text-sm max-w-md min-h-[40px]">
-        {liveTranscript}
-      </p>
+      <div className="w-full max-w-md h-24 rounded-2xl border border-white/10 bg-surface px-4 py-3 overflow-y-auto">
+            <p className="text-muted text-sm leading-relaxed">{liveTranscript}</p>
+      </div>
 
       <button
         onClick={finishRecording}
