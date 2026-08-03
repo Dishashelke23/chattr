@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { topics } from "@/data/topic";
 import PrepTimer from "@/components/PrepTimer";
@@ -10,6 +10,7 @@ import ResultsScreen from "@/components/ResultsScreen";
 import { createClient } from "@/utils/supabase/client";
 import type { Evaluation } from "@/types/evaluation";
 import ProfileMenu from "@/components/ProfileMenu";
+
 
 const DURATIONS = [1, 3, 5];
 
@@ -63,26 +64,37 @@ export default function HomeClient({ username, goals }: HomeClientProps) {
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const router = useRouter();
   const supabase = createClient();
+  const recentTopicsRef = useRef<string[]>([]);
 
-  function handleSpin() {
+ async function handleSpin() {
   setIsSpinning(true);
 
-  const finalIndex = Math.floor(Math.random() * topics.length);
-  const delays = [80, 80, 90, 100, 110, 130, 150, 180, 220, 260];
-  let elapsed = 0;
+  const flickerInterval = setInterval(() => {
+    const randomIndex = Math.floor(Math.random() * topics.length);
+    setCurrentTopic(topics[randomIndex].text);
+  }, 90);
 
-  delays.forEach((delay, i) => {
-    elapsed += delay;
-    setTimeout(() => {
-      if (i === delays.length - 1) {
-        setCurrentTopic(topics[finalIndex].text);
-        setIsSpinning(false);
-      } else {
-        const randomIndex = Math.floor(Math.random() * topics.length);
-        setCurrentTopic(topics[randomIndex].text);
-      }
-    }, elapsed);
-  });
+  const minFlickerTime = new Promise((resolve) => setTimeout(resolve, 1400));
+
+  const fetchTopic = fetch("/api/generate-topic", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ recentTopics: recentTopicsRef.current }),
+  })
+    .then((res) => res.json())
+    .then((data) => data?.text as string | undefined)
+    .catch(() => undefined);
+
+  const [, fetchedText] = await Promise.all([minFlickerTime, fetchTopic]);
+
+  clearInterval(flickerInterval);
+
+  const finalText =
+    fetchedText || topics[Math.floor(Math.random() * topics.length)].text;
+
+  setCurrentTopic(finalText);
+  recentTopicsRef.current = [...recentTopicsRef.current.slice(-9), finalText];
+  setIsSpinning(false);
 }
 
   function resetToSetup() {
