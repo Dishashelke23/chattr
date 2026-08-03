@@ -215,7 +215,7 @@ if (stage === "evaluating" && transcript && currentTopic) {
         ))}
       </div>
 
-      <div className="w-full max-w-md sm:max-w-lg flex-1 min-h-0 max-h-48 rounded-3xl border border-white/10 bg-surface flex items-center justify-center px-5 sm:px-6 text-center">
+      <div className="w-full max-w-md sm:max-w-lg flex-1 min-h-0 max-h-48 rounded-3xl border border-white/15 bg-surface/30 backdrop-blur-xl flex items-center justify-center px-5 sm:px-6 text-center shadow-xl">
         {currentTopic ? (
           <p
             key={currentTopic}
