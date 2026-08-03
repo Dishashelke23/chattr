@@ -11,6 +11,23 @@ import { createClient } from "@/utils/supabase/client";
 import type { Evaluation } from "@/types/evaluation";
 import ProfileMenu from "@/components/ProfileMenu";
 
+function getTopicFontSize(text: string) {
+  const len = text.length;
+  if (len <= 25) return "text-2xl sm:text-3xl";
+  if (len <= 60) return "text-xl sm:text-2xl";
+  if (len <= 120) return "text-lg sm:text-xl";
+  if (len <= 200) return "text-base sm:text-lg";
+  if (len <= 300) return "text-sm sm:text-base";
+  return "text-xs sm:text-sm";
+}
+
+function getGreetingFontSize(text: string) {
+  const len = text.length;
+  if (len <= 30) return "text-5xl sm:text-6xl";
+  if (len <= 50) return "text-4xl sm:text-5xl";
+  if (len <= 80) return "text-3xl sm:text-4xl";
+  return "text-2xl sm:text-3xl";
+}
 
 const DURATIONS = [1, 3, 5];
 
@@ -34,6 +51,8 @@ const SINGLE_GOAL_GREETINGS: Record<string, (name: string) => string> = {
   confidence: (name) => `Let's build your confidence, ${name}`,
   fluency: (name) => `Let's improve your fluency, ${name}`,
 };
+
+
 
 function getGreeting(goals: string[], username: string) {
   if (goals.length === 0) return `Let's practice, ${username}`;
@@ -165,58 +184,69 @@ if (stage === "evaluating" && transcript && currentTopic) {
   }
 
   return (
-  <main className="min-h-screen flex flex-col items-center justify-center gap-10 px-4 relative">
-  <ProfileMenu username={username} />
+  <main className="h-dvh overflow-hidden flex flex-col items-center px-4 py-4 sm:py-6 relative">
+    <ProfileMenu username={username} />
 
-    <h1 className="font-display text-4xl md:text-5xl font-medium tracking-tight text-center max-w-lg">
-      {getGreeting(goals, username)}
-    </h1>
-    <p className="text-muted text-center max-w-md">
-      Pick your speaking duration, spin for a topic, and start practicing.
-    </p>
+    <div className="flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-3 sm:gap-5">
+      <h1
+        className={`shrink-0 font-display ${getGreetingFontSize(
+          getGreeting(goals, username)
+        )} font-medium tracking-tight text-center max-w-lg leading-tight`}
+      >
+        {getGreeting(goals, username)}
+      </h1>
+      <p className="shrink-0 text-muted text-center max-w-md text-xs sm:text-sm">
+        Pick your speaking duration, spin for a topic, and start practicing.
+      </p>
 
-    <div className="flex gap-3">
-      {DURATIONS.map((duration) => (
-        <button
-          key={duration}
-          onClick={() => setSelectedDuration(duration)}
-          className={`px-5 py-2 rounded-full border transition ${
-            selectedDuration === duration
-              ? "bg-accent-warm text-[#14162B] border-accent-warm font-medium"
-              : "border-white/15 text-muted hover:border-white/30"
-          }`}
-        >
-          {duration} min
-        </button>
-      ))}
+      <div className="shrink-0 flex gap-2 sm:gap-3">
+        {DURATIONS.map((duration) => (
+          <button
+            key={duration}
+            onClick={() => setSelectedDuration(duration)}
+            className={`px-4 sm:px-5 py-1.5 sm:py-2 text-sm sm:text-base rounded-full border transition ${
+              selectedDuration === duration
+                ? "bg-accent-warm text-[#14162B] border-accent-warm font-medium"
+                : "border-white/15 text-muted hover:border-white/30"
+            }`}
+          >
+            {duration} min
+          </button>
+        ))}
+      </div>
+
+      <div className="w-full max-w-md sm:max-w-lg flex-1 min-h-0 max-h-48 rounded-3xl border border-white/10 bg-surface flex items-center justify-center px-5 sm:px-6 text-center">
+        {currentTopic ? (
+          <p
+            key={currentTopic}
+            className={`${getTopicFontSize(currentTopic)} animate-topic-flow leading-snug`}
+          >
+            {currentTopic}
+          </p>
+        ) : (
+          <p className="text-muted text-sm sm:text-base">Hit Spin to get your topic</p>
+        )}
+      </div>
     </div>
 
-    <div className="w-full max-w-md min-h-[140px] rounded-3xl border border-white/10 bg-surface flex items-center justify-center px-6 text-center overflow-hidden shadow-2xl">
-      {currentTopic ? (
-        <p key={currentTopic} className="text-xl animate-topic-flow">
-          {currentTopic}
-        </p>
-      ) : (
-        <p className="text-muted">Hit Spin to get your topic</p>
+    <div className="shrink-0 flex flex-col items-center gap-3 pb-2">
+      <button
+        onClick={handleSpin}
+        disabled={isSpinning}
+        className="px-8 py-2.5 sm:py-3 rounded-full bg-accent-warm text-[#14162B] font-semibold hover:brightness-110 transition disabled:opacity-50"
+      >
+        {isSpinning ? "Spinning..." : "Spin"}
+      </button>
+
+      {currentTopic && (
+        <button
+          onClick={() => setStage("prep")}
+          className="px-8 py-2.5 sm:py-3 rounded-full border border-white/20 text-foreground font-medium hover:bg-white/5 transition"
+        >
+          Start ({selectedDuration} min)
+        </button>
       )}
     </div>
-
-    <button
-      onClick={handleSpin}
-      disabled={isSpinning}
-      className="px-8 py-3 rounded-full bg-accent-warm text-[#14162B] font-semibold hover:brightness-110 transition disabled:opacity-50"
-    >
-      {isSpinning ? "Spinning..." : "Spin"}
-    </button>
-
-    {currentTopic && (
-      <button
-        onClick={() => setStage("prep")}
-        className="px-8 py-3 rounded-full border border-white/20 text-foreground font-medium hover:bg-white/5 transition"
-      >
-        Start ({selectedDuration} min)
-      </button>
-    )}
   </main>
 );
 }
