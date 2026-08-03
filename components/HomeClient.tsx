@@ -9,6 +9,7 @@ import EvaluatingScreen from "@/components/EvaluatingScreen";
 import ResultsScreen from "@/components/ResultsScreen";
 import { createClient } from "@/utils/supabase/client";
 import type { Evaluation } from "@/types/evaluation";
+import ProfileMenu from "@/components/ProfileMenu";
 
 const DURATIONS = [1, 3, 5];
 
@@ -19,11 +20,38 @@ type HomeClientProps = {
   goals: string[];
 };
 
+const GOAL_LABELS: Record<string, string> = {
+  ielts: "IELTS prep",
+  general: "everyday speaking",
+  confidence: "building confidence",
+  fluency: "improving fluency",
+};
+
+const SINGLE_GOAL_GREETINGS: Record<string, (name: string) => string> = {
+  ielts: (name) => `Let's begin your IELTS prep, ${name}`,
+  general: (name) => `Let's practice everyday speaking, ${name}`,
+  confidence: (name) => `Let's build your confidence, ${name}`,
+  fluency: (name) => `Let's improve your fluency, ${name}`,
+};
+
 function getGreeting(goals: string[], username: string) {
-  if (goals.includes("ielts")) return `Let's begin your IELTS prep, ${username}`;
-  if (goals.includes("confidence")) return `Let's build your confidence, ${username}`;
-  if (goals.includes("fluency")) return `Let's improve your fluency, ${username}`;
-  return `Let's practice, ${username}`;
+  if (goals.length === 0) return `Let's practice, ${username}`;
+
+  if (goals.length === 1) {
+    return SINGLE_GOAL_GREETINGS[goals[0]]?.(username) ?? `Let's practice, ${username}`;
+  }
+
+  if (goals.length === 4) {
+    return `Let's work on it all today — IELTS, everyday speaking, confidence, and fluency, ${username}`;
+  }
+
+  const labels = goals.map((g) => GOAL_LABELS[g]).filter(Boolean);
+  const joined =
+    labels.length === 2
+      ? `${labels[0]} and ${labels[1]}`
+      : `${labels.slice(0, -1).join(", ")}, and ${labels[labels.length - 1]}`;
+
+  return `Let's work on your ${joined}, ${username}`;
 }
 
 export default function HomeClient({ username, goals }: HomeClientProps) {
@@ -126,14 +154,7 @@ if (stage === "evaluating" && transcript && currentTopic) {
 
   return (
   <main className="min-h-screen flex flex-col items-center justify-center gap-10 px-4 relative">
-    <div className="absolute top-6 right-6 flex items-center gap-4 text-sm">
-      <a href="/history" className="text-muted hover:text-foreground transition">
-        History
-      </a>
-      <button onClick={handleLogout} className="text-muted hover:text-foreground transition">
-        Log out
-      </button>
-    </div>
+  <ProfileMenu username={username} />
 
     <h1 className="font-display text-4xl md:text-5xl font-medium tracking-tight text-center max-w-lg">
       {getGreeting(goals, username)}
