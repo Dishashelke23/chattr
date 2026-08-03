@@ -1,6 +1,7 @@
 # Chattr
 
-Chattr is a web app for practicing spoken English — built to help people gain
+Chattr is a web app for practising spoken English.
+Built to help people gain
 confidence, improve fluency and articulation, and prepare for the IELTS
 Speaking test, through short, focused, AI-evaluated speaking practice
 sessions.
@@ -100,8 +101,3 @@ triggers an automatic redeploy. Environment variables must also be set in
 the Vercel project's settings (Settings → Environment Variables), separately
 from local `.env`.
 
-## Roadmap
-
-- [ ] Publish to the Apple App Store and Google Play Store
-- [ ] Expand history into visual progress tracking over time
-- [ ] Additional personalization based on saved history/performance trends
