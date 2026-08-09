@@ -8,25 +8,25 @@ sessions.
 
 ## How it works
 
-1. **Sign up / log in** — accounts are handled through Supabase Auth.
-2. **Onboarding** — new users pick what they're using Chattr for (IELTS prep,
+1. **Sign up / log in**: accounts are handled through Supabase Auth.
+2. **Onboarding**: new users pick what they're using Chattr for (IELTS prep,
    general speaking practice, building confidence, improving fluency — any
    combination), which personalizes the greeting and experience shown on the
    dashboard.
-3. **Pick a duration** — 1, 3, or 5 minutes.
-4. **Spin** — get a fresh, AI-generated speaking prompt every time. Prompts
-   are never from a fixed list — they're generated live and span several
+3. **Pick a duration**: 1, 3, or 5 minutes.
+4. **Spin**: get a fresh, AI-generated speaking prompt every time. Prompts
+   are never from a fixed list: they're generated live and span several
    categories: single vocabulary words, idioms, everyday phrases, famous
    quotes, IELTS Speaking Part 1/2/3 style questions, and unusual creative
    prompts designed to make you think on your feet.
-5. **Prepare** — a 1-minute fullscreen countdown to gather your thoughts
+5. **Prepare**: a 1-minute fullscreen countdown to gather your thoughts
    (skippable if you're ready sooner).
-6. **Speak** — a live recording screen shows a real-time waveform of your
+6. **Speak**: a live recording screen shows a real-time waveform of your
    voice and transcribes what you say as you go, right in the browser.
-7. **Get evaluated** — once you're done, an AI coach scores your response on
+7. **Get evaluated**: once you're done, an AI coach scores your response on
    fluency, clarity, grammar, and informativeness (each out of 10, plus an
    overall score), and gives specific, actionable tips for improvement.
-8. **Track progress** — every attempt is saved to your account and viewable
+8. **Track progress**: every attempt is saved to your account and viewable
    in your History, so you can see how you're improving over time.
 
 ## Tech stack
