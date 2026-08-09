@@ -42,30 +42,7 @@ sessions.
   users can only ever access their own data)
 - **Hosting:** Vercel, deployed automatically from the `main` branch
 
-## Project structure
-app/
-api/
-evaluate/ → scores a transcript (fluency, clarity, grammar, informativeness, tips)
-generate-topic/ → generates a fresh AI speaking prompt
-delete-account/ → securely deletes a user's account (service_role key, server-only)
-login/, signup/ → auth pages
-onboarding/ → goal-selection screen for new users
-account/ → edit profile, change password, delete account
-history/ → past attempts and scores
-page.tsx → auth guard + fetches the logged-in user's profile
-components/
-HomeClient.tsx → the main app screen and state machine (setup → prep → recording → evaluating → results)
-PrepTimer.tsx → fullscreen prep countdown
-RecordingScreen.tsx → mic access, live waveform, live transcription
-EvaluatingScreen.tsx → loading state while scoring happens
-ResultsScreen.tsx → scores + tips display
-ProfileMenu.tsx → avatar dropdown (account settings, history, logout)
-AmbientBackground.tsx → the floating soap-bubble background
-data/
-topic.ts → fallback topic list, used only if AI generation fails
-types/
-evaluation.ts → shared type for evaluation results
-utils/supabase/ → Supabase client setup (browser, server, and session-refresh middleware)
+
 
 ## Environment variables
 
